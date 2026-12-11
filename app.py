@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello DevOps! My first Python application."
+    return "Hello DevOps! My application is running inside Docker."
 
 @app.route("/health")
 def health():
