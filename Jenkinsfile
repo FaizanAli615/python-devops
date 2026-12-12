@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE_NAME = 'python-devops'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -25,19 +29,32 @@ pipeline {
             }
         }
 
-        stage('Build Information') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Python application tests completed successfully!'
+                sh '''
+                    docker build \
+                      -t ${IMAGE_NAME}:${BUILD_NUMBER} \
+                      -t ${IMAGE_NAME}:latest .
+                '''
+            }
+        }
+
+        stage('Verify Docker Image') {
+            steps {
+                sh 'docker images ${IMAGE_NAME}'
+                sh 'docker image inspect ${IMAGE_NAME}:latest'
             }
         }
     }
 
     post {
         success {
-            echo 'CI PIPELINE SUCCESSFUL!'
+            echo 'SUCCESS: Python tests passed and Docker image built!'
         }
+
         failure {
-            echo 'CI PIPELINE FAILED. Check the console output.'
+            echo 'FAILED: Check the Jenkins console output.'
         }
     }
 }
+
